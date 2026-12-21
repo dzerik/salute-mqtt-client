@@ -36,6 +36,17 @@ def sync(wheel: Path, project: Path, *, check: bool) -> bool:
     ):
         if Path(required) not in files:
             raise ValueError(f"Incomplete wheel, missing {required}")
+    # The HACS bundle uses the same models as the Bridge itself.
+    publication = Path("publication.py")
+    source = b"from salute_c2c_spec.sber_models import "
+    if source in files[publication]:
+        if not (component / "sber_models.py").is_file():
+            raise ValueError("Install the C2C contract in Bridge first")
+        files[publication] = (
+            files[publication]
+            .replace(source, b"from ..sber_models import ")
+            .replace(b"\n\nfrom .protocol import", b"\nfrom .protocol import")
+        )
     files[Path("GENERATED.md")] = (
         f"Сформировано из {wheel.name}. Изменения вносите в {PACKAGE.replace('_', '-')}.\n"
         "Для обновления используйте scripts/sync_integration.py.\n"

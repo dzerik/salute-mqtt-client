@@ -459,12 +459,33 @@ wheels = [
 ]
 
 [[package]]
-name = "salute-mqtt-client"
+name = "salute-c2c-spec"
 version = "0.2.0"
+source = { directory = "../salute-c2c-spec" }
+
+[package.optional-dependencies]
+models = [
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pydantic", marker = "extra == 'models'", specifier = ">=2,<3" }]
+provides-extras = ["models"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=1.17" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "ruff", specifier = ">=0.12" },
+]
+
+[[package]]
+name = "salute-mqtt-client"
+version = "0.3.0"
 source = { editable = "." }
 dependencies = [
     { name = "aiomqtt" },
-    { name = "pydantic" },
+    { name = "salute-c2c-spec", extra = ["models"] },
 ]
 
 [package.dev-dependencies]
@@ -478,7 +499,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "aiomqtt", specifier = ">=2.0,<3.0" },
-    { name = "pydantic", specifier = ">=2.0,<3.0" },
+    { name = "salute-c2c-spec", extras = ["models"], directory = "../salute-c2c-spec" },
 ]
 
 [package.metadata.requires-dev]

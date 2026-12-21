@@ -7,31 +7,11 @@ from dataclasses import dataclass
 from typing import Any
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from salute_c2c_spec.sber_models import SberDevice, SberStatusPayload
 
 from .protocol import parse_sber_command
 
 type Object = dict[str, Any]
-
-
-class DeviceModel(BaseModel):
-    model_config = ConfigDict(strict=True, extra="allow")
-    id: str = Field(min_length=1)
-    category: str = Field(min_length=1)
-    features: list[str] = Field(min_length=1)
-    allowed_values: dict[str, Object] | None = None
-    dependencies: dict[str, Object] | None = None
-
-
-class Device(BaseModel):
-    model_config = ConfigDict(strict=True, extra="allow")
-    id: str = Field(min_length=1)
-    name: str = Field(min_length=1)
-    model: DeviceModel
-    home: str | None = None
-    room: str | None = None
-    parent_id: str | None = None
-    partner_meta: Object | None = None
 
 
 class ConfigBlocked(ValueError):
@@ -54,11 +34,9 @@ class Snapshot:
         try:
             ids = []
             for row in combined:
-                device = Device.model_validate(row)
-                if "online" not in device.model.features or not device.id.strip():
+                device = SberDevice.model_validate(row, strict=True)
+                if not all((device.id.strip(), device.name, device.model.id, device.model.category)):
                     raise ConfigBlocked("invalid device")
-                if set(device.model.allowed_values or {}) - set(device.model.features):
-                    raise ConfigBlocked("invalid allowed_values")
                 ids.append(device.id)
             payload = json.dumps({"devices": combined}, allow_nan=False)
         except (ValueError, TypeError) as err:
@@ -83,7 +61,11 @@ class State:
 
 def encode_status(states: Sequence[State], *, restore: bool = False) -> str | None:
     devices = {row.device_id: {"states": row.states} for row in states if not (restore and row.event)}
-    return encode_devices(devices) if devices else None
+    if not devices:
+        return None
+    SberStatusPayload.model_validate({"devices": devices}, strict=True)
+    # Keep omitted protobuf defaults and partner metadata exactly as sent.
+    return encode_devices(devices)
 
 
 def encode_devices(devices: Object | list[Object]) -> str:

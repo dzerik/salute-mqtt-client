@@ -1,7 +1,10 @@
 # salute-mqtt-client
 
-Асинхронный клиент партнёрского MQTT для Салюта. Дистрибутив 0.2.0 требует
-Python 3.13+, aiomqtt 2.x и Pydantic 2.x. Включён в MQTT-SberGate для HACS.
+Асинхронный клиент партнёрского MQTT для Салюта. Дистрибутив 0.3.0 требует
+Python 3.13+, aiomqtt 2.x и `salute-c2c-spec[models]` 0.2.0 с Pydantic 2.x. Включён в MQTT-SberGate для HACS.
+
+Для локальной разработки расположите `salute-c2c-spec` в соседнем каталоге.
+В поставке HACS клиент использует общие модели самого моста.
 
 ## Сессия
 
@@ -15,6 +18,10 @@ Python 3.13+, aiomqtt 2.x и Pydantic 2.x. Включён в MQTT-SberGate дл�
 и дождитесь задачи `run()`.
 
 ## Публикация и ответы
+
+Перед публикацией клиент проверяет устройства и состояния по моделям C2C.
+Ошибка формата состояния вызывает `ValueError` до отправки. Для FLOAT
+передавайте JSON-число. Валидатор сохраняет исходные поля при сериализации.
 
 `Snapshot(devices, expected, ready=True, hub=hub)` принимает описания
 и независимый список ожидаемых ID без хаба. При ошибке `encode()` выбрасывает
@@ -33,9 +40,9 @@ Python 3.13+, aiomqtt 2.x и Pydantic 2.x. Включён в MQTT-SberGate дл�
 сессии ожидания завершаются с `ConnectionError`. Для сообщений Салюта без ID
 Bridge сохраняет проверку активности через запросы статуса и конфигурации.
 
-Проверки структуры дополнены валидатором Bridge, который сверяет описания
-со справочником категорий и значений. После выделения `salute-c2c-spec` повторите
-сравнение на тех же примерах. Для локального теста TLS и восстановления сессии
+Диагностика Bridge сверяет описания со справочником категорий и значений.
+В `tests/hacs/test_protocol_snapshots.py` мост и клиент формируют одинаковые
+сообщения для хаба, реле и датчика температуры. Для локального теста TLS и восстановления сессии
 нужны `mosquitto` и `openssl` в PATH. Без них pytest пропустит тест брокера.
 
 ## Сборка и обновление HACS
@@ -50,8 +57,8 @@ uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked mypy
 uv build --wheel
-uv run python scripts/sync_integration.py dist/salute_mqtt_client-0.2.0-py3-none-any.whl ../MQTT-SberGate
-uv run python scripts/sync_integration.py dist/salute_mqtt_client-0.2.0-py3-none-any.whl ../MQTT-SberGate --check
+uv run python scripts/sync_integration.py dist/salute_mqtt_client-0.3.0-py3-none-any.whl ../MQTT-SberGate
+uv run python scripts/sync_integration.py dist/salute_mqtt_client-0.3.0-py3-none-any.whl ../MQTT-SberGate --check
 ./scripts/openspec.sh validate --all --strict
 ```
 

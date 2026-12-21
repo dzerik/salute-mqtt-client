@@ -136,3 +136,23 @@ async def test_cancel_preflight_closes_abandoned_connection(monkeypatch):
         await closed.wait()
         client.__aexit__.assert_awaited_once()
         assert not service.is_connected
+
+
+def test_strict_c2c_contract_blocks_invalid_before_send():
+    bad = {
+        **RELAY,
+        "model": {
+            **RELAY["model"],
+            "features": ["online", "source"],
+            "category": "tv",
+            "allowed_values": {"source": {"type": "ENUM", "enum_values": {"values": ["HDMI1"]}}},
+        },
+    }
+    with pytest.raises(ConfigBlocked):
+        Snapshot([bad], ["switch.lamp"], ready=True).encode()
+    for value in ("0.205", True):
+        state = State("sensor.air", [{"key": "tvoc_float", "value": {"type": "FLOAT", "float_value": value}}])
+        with pytest.raises(ValueError):
+            encode_status([state])
+    valid = State("sensor.air", [{"key": "tvoc_float", "value": {"type": "FLOAT", "float_value": 0.205}}])
+    assert json.loads(encode_status([valid])) == {"devices": {"sensor.air": {"states": valid.states}}}
