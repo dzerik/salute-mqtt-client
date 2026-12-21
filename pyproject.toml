@@ -1,16 +1,38 @@
 [project]
 name = "salute-mqtt-client"
-version = "0.3.1"
-description = "Партнёрский MQTT-клиент для публикации устройств в Салют и получения команд"
+version = "0.3.2"
+description = "Async MQTT partner client for publishing devices to Sber Smart Home and receiving commands"
 readme = "README.md"
 requires-python = ">=3.13"
+license = "MIT"
+license-files = ["LICENSE*", "LEGAL.md"]
+authors = [{ name = "dzerik" }]
+keywords = ["salute", "sber", "smart-home", "mqtt", "asyncio", "c2c"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+    "Operating System :: OS Independent",
+    "Topic :: Home Automation",
+    "Framework :: AsyncIO",
+]
 dependencies = [
     "aiomqtt>=2.0,<3.0",
-    "salute-c2c-spec[models]==0.2.1",
+    "salute-c2c-spec[models]==0.2.2",
 ]
 
 [tool.uv.sources]
 salute-c2c-spec = {path = "../salute-c2c-spec"}
+
+[project.urls]
+Homepage = "https://github.com/dzerik/salute-mqtt-client"
+Repository = "https://github.com/dzerik/salute-mqtt-client"
+Documentation = "https://github.com/dzerik/salute-mqtt-client#readme"
+Issues = "https://github.com/dzerik/salute-mqtt-client/issues"
+Changelog = "https://github.com/dzerik/salute-mqtt-client/blob/main/CHANGELOG.md"
+Security = "https://github.com/dzerik/salute-mqtt-client/security/policy"
 
 [build-system]
 requires = ["hatchling>=1.27,<2"]
@@ -20,10 +42,26 @@ build-backend = "hatchling.build"
 packages = ["src/salute_mqtt_client"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "pyproject.toml", "README.md"]
+include = [
+    "src",
+    "tests",
+    "pyproject.toml",
+    "README.md",
+    "LICENSE*",
+    "LEGAL.md",
+    "SECURITY.md",
+    "SUPPORT.md",
+    "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md",
+    "CHANGELOG.md",
+    "docs",
+    "uv.lock",
+    "scripts/*.py",
+]
 
 [dependency-groups]
 dev = [
+    "coverage>=7",
     "pytest>=8",
     "ruff>=0.12",
     "mypy>=1.17",
@@ -44,3 +82,7 @@ select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
 [tool.mypy]
 strict = true
 files = ["src"]
+
+[tool.coverage.run]
+source = ["salute_mqtt_client"]
+branch = true

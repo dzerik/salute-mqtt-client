@@ -12,3 +12,13 @@ __pycache__/
 htmlcov/
 build/
 dist/
+
+# Local credentials and tool output
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+coverage.xml
+.DS_Store

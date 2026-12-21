@@ -1,10 +1,28 @@
 # salute-mqtt-client
 
-Асинхронный клиент партнёрского MQTT для Салюта. Дистрибутив 0.3.1 требует
-Python 3.13+, aiomqtt 2.x и `salute-c2c-spec[models]` 0.2.1 с Pydantic 2.x. Включён в MQTT-SberGate для HACS.
+[![CI](https://github.com/dzerik/salute-mqtt-client/actions/workflows/ci.yml/badge.svg)](https://github.com/dzerik/salute-mqtt-client/actions/workflows/ci.yml) [![Аудит](https://github.com/dzerik/salute-mqtt-client/actions/workflows/security.yml/badge.svg)](https://github.com/dzerik/salute-mqtt-client/actions/workflows/security.yml)
+
+Асинхронный клиент партнёрского MQTT для Салюта. Дистрибутив 0.3.2 требует
+Python 3.13+, aiomqtt 2.x и `salute-c2c-spec[models]` 0.2.2 с Pydantic 2.x. Включён в MQTT-SberGate для HACS.
 
 Для локальной разработки расположите `salute-c2c-spec` в соседнем каталоге.
 В поставке HACS клиент использует общие модели самого моста.
+
+## Установка из исходников
+
+Проект сообщества, неофициальная реализация. Python 3.13 или новее.
+Выполните в пустом каталоге. В Windows активируйте окружение через `.venv\Scripts\Activate.ps1`.
+
+```bash
+git clone https://github.com/dzerik/salute-c2c-spec.git
+git -C salute-c2c-spec checkout --detach 0c263d869846734872e4397070faf3f70ffd9c1e
+git clone https://github.com/dzerik/salute-mqtt-client.git
+cd salute-mqtt-client
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install ../salute-c2c-spec .
+python -c "import salute_mqtt_client"
+```
 
 ## Сессия
 
@@ -59,9 +77,13 @@ uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked mypy
 uv build --wheel
-uv run python scripts/sync_integration.py dist/salute_mqtt_client-0.3.1-py3-none-any.whl ../MQTT-SberGate
-uv run python scripts/sync_integration.py dist/salute_mqtt_client-0.3.1-py3-none-any.whl ../MQTT-SberGate --check
+uv run python scripts/sync_integration.py dist/salute_mqtt_client-0.3.2-py3-none-any.whl ../MQTT-SberGate
+uv run python scripts/sync_integration.py dist/salute_mqtt_client-0.3.2-py3-none-any.whl ../MQTT-SberGate --check
 ./scripts/openspec.sh validate --all --strict
 ```
 
 Спецификации находятся в [OpenSpec](openspec/).
+
+## Сообщество и лицензия
+
+[Изменения](https://github.com/dzerik/salute-mqtt-client/blob/main/CHANGELOG.md) · [Помощь](https://github.com/dzerik/salute-mqtt-client/blob/main/SUPPORT.md) · [Участие](https://github.com/dzerik/salute-mqtt-client/blob/main/CONTRIBUTING.md) · [Правила общения](https://github.com/dzerik/salute-mqtt-client/blob/main/CODE_OF_CONDUCT.md) · [Безопасность](https://github.com/dzerik/salute-mqtt-client/blob/main/SECURITY.md) · [MIT](https://github.com/dzerik/salute-mqtt-client/blob/main/LICENSE) · [Правовые сведения](https://github.com/dzerik/salute-mqtt-client/blob/main/LEGAL.md)

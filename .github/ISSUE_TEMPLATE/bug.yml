@@ -1,0 +1,30 @@
+name: Ошибка
+description: Сообщить о воспроизводимой ошибке библиотеки
+title: "[bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Для уязвимостей используйте [закрытый отчёт](https://github.com/dzerik/salute-mqtt-client/security/advisories/new).
+        Удалите из примеров логины, пароли, закрытые ключи, клиентские сертификаты, реальные топики, адреса и идентификаторы. Не подключайте тесты к рабочему брокеру.
+  - type: textarea
+    id: details-0
+    attributes:
+      label: Окружение
+      description: "Версии пакета, Python, ОС и связанных библиотек."
+    validations:
+      required: true
+  - type: textarea
+    id: details-1
+    attributes:
+      label: Как воспроизвести
+      description: "Укажите версию брокера и настройки TLS без секретов, последовательность connect, publish, reconnect и ожидаемые подтверждения. Для воспроизведения подойдёт локальный Mosquitto."
+    validations:
+      required: true
+  - type: textarea
+    id: details-2
+    attributes:
+      label: Ожидаемый и фактический результат
+      description: "Приложите только обезличенный фрагмент ошибки."
+    validations:
+      required: true
