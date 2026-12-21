@@ -39,8 +39,16 @@ jobs:
       - name: Install local TLS broker
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends mosquitto openssl
-          command -v mosquitto
+          # Use a private broker with its own ephemeral TLS files, without installing a service.
+          mkdir -p "$RUNNER_TEMP/debs/partial"
+          sudo apt-get -o "Dir::Cache::archives=$RUNNER_TEMP/debs" install \
+            -y --download-only --reinstall --no-install-recommends mosquitto
+          for package in "$RUNNER_TEMP"/debs/*.deb; do
+            dpkg-deb --extract "$package" "$RUNNER_TEMP/broker"
+          done
+          test -x "$RUNNER_TEMP/broker/usr/sbin/mosquitto"
+          echo "$RUNNER_TEMP/broker/usr/sbin" >> "$GITHUB_PATH"
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/broker/usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)" >> "$GITHUB_ENV"
           command -v openssl
       - name: Install locked development dependencies and extras
         run: uv sync --locked --all-extras --python "${{ matrix.python }}"

@@ -2,10 +2,10 @@
 
 [![CI](https://github.com/dzerik/salute-mqtt-client/actions/workflows/ci.yml/badge.svg)](https://github.com/dzerik/salute-mqtt-client/actions/workflows/ci.yml) [![Аудит](https://github.com/dzerik/salute-mqtt-client/actions/workflows/security.yml/badge.svg)](https://github.com/dzerik/salute-mqtt-client/actions/workflows/security.yml)
 
-Асинхронный клиент партнёрского MQTT для Салюта. Дистрибутив 0.3.2 требует
+Асинхронный клиент партнёрского MQTT для Салюта. Дистрибутив 0.3.3 требует
 Python 3.13+, aiomqtt 2.x и `salute-c2c-spec[models]` 0.2.2 с Pydantic 2.x. Включён в MQTT-SberGate для HACS.
 
-Для локальной разработки расположите `salute-c2c-spec` в соседнем каталоге.
+Для разработки `uv` получает исходники спецификации по закреплённому коммиту.
 В поставке HACS клиент использует общие модели самого моста.
 
 ## Установка из исходников
@@ -77,8 +77,8 @@ uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked mypy
 uv build --wheel
-uv run python scripts/sync_integration.py dist/salute_mqtt_client-0.3.2-py3-none-any.whl ../MQTT-SberGate
-uv run python scripts/sync_integration.py dist/salute_mqtt_client-0.3.2-py3-none-any.whl ../MQTT-SberGate --check
+uv run python scripts/sync_integration.py dist/salute_mqtt_client-0.3.3-py3-none-any.whl ../MQTT-SberGate
+uv run python scripts/sync_integration.py dist/salute_mqtt_client-0.3.3-py3-none-any.whl ../MQTT-SberGate --check
 ./scripts/openspec.sh validate --all --strict
 ```
 
