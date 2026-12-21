@@ -1,10 +1,13 @@
 [project]
 name = "salute-mqtt-client"
-version = "0.1.1"
+version = "0.2.0"
 description = "Партнёрский MQTT-клиент для публикации устройств в Салют и получения команд"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "aiomqtt>=2.0,<3.0",
+    "pydantic>=2.0,<3.0",
+]
 
 [build-system]
 requires = ["hatchling>=1.27,<2"]
@@ -17,14 +20,20 @@ packages = ["src/salute_mqtt_client"]
 include = ["src", "tests", "pyproject.toml", "README.md"]
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.12", "mypy>=1.17"]
+dev = [
+    "pytest>=8",
+    "ruff>=0.12",
+    "mypy>=1.17",
+    "pytest-asyncio>=1.5.0",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
 addopts = "--import-mode=importlib"
 
 [tool.ruff]
-line-length = 100
+line-length = 120
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
