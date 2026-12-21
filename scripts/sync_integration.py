@@ -2,6 +2,8 @@
 
 import argparse
 import json
+import re
+from email.parser import BytesParser
 from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
@@ -16,6 +18,21 @@ def sync(wheel: Path, project: Path, *, check: bool) -> bool:
     dest = component / ("_" + PACKAGE)
     files = {}
     with ZipFile(wheel) as archive:
+        metadata = [n for n in archive.namelist() if n.endswith(".dist-info/METADATA")]
+        if len(metadata) != 1:
+            raise ValueError("Missing or ambiguous MQTT wheel metadata")
+        info = BytesParser().parsebytes(archive.read(metadata[0]))
+        if info.get("Name") != "salute-mqtt-client":
+            raise ValueError("Expected salute-mqtt-client")
+        spec = component / "_salute_c2c_spec"
+        if not (spec / "sber_models.py").is_file() or not (dest / "_models.py").is_file():
+            raise ValueError("Install the C2C contract and local model binding first")
+        version = json.loads((spec / "WHEEL.json").read_text())["version"]
+        if not any(
+            re.fullmatch(r"salute-c2c-spec\[models\]\s*==\s*" + re.escape(version), req)
+            for req in info.get_all("Requires-Dist", [])
+        ):
+            raise ValueError("C2C version mismatch between MQTT wheel and Bridge")
         for name in archive.namelist():
             parts = PurePosixPath(name).parts
             if len(parts) < 2 or parts[0] != PACKAGE or name.endswith("/"):
@@ -25,6 +42,7 @@ def sync(wheel: Path, project: Path, *, check: bool) -> bool:
             files[Path(*parts[1:])] = archive.read(name)
     for required in (
         "__init__.py",
+        "_models.py",
         "py.typed",
         "session.py",
         "protocol.py",
@@ -36,23 +54,14 @@ def sync(wheel: Path, project: Path, *, check: bool) -> bool:
     ):
         if Path(required) not in files:
             raise ValueError(f"Incomplete wheel, missing {required}")
-    # The HACS bundle uses the same models as the Bridge itself.
-    publication = Path("publication.py")
-    source = b"from salute_c2c_spec.sber_models import "
-    if source in files[publication]:
-        if not (component / "sber_models.py").is_file():
-            raise ValueError("Install the C2C contract in Bridge first")
-        files[publication] = (
-            files[publication]
-            .replace(source, b"from ..sber_models import ")
-            .replace(b"\n\nfrom .protocol import", b"\nfrom .protocol import")
-        )
+    # The local adapter selects the same model classes as the rest of the bridge.
+    del files[Path("_models.py")]
     files[Path("GENERATED.md")] = (
         f"Сформировано из {wheel.name}. Изменения вносите в {PACKAGE.replace('_', '-')}.\n"
         "Для обновления используйте scripts/sync_integration.py.\n"
     ).encode()
     actual = {p.relative_to(dest) for p in dest.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
-    stale = actual - files.keys()
+    stale = actual - files.keys() - {Path("_models.py")}
     for path in sorted(stale):
         print(f"Unexpected file {dest / path}")
     clean = not stale

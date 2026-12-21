@@ -1,12 +1,12 @@
 [project]
 name = "salute-mqtt-client"
-version = "0.3.0"
+version = "0.3.1"
 description = "Партнёрский MQTT-клиент для публикации устройств в Салют и получения команд"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "aiomqtt>=2.0,<3.0",
-    "salute-c2c-spec[models]==0.2.0",
+    "salute-c2c-spec[models]==0.2.1",
 ]
 
 [tool.uv.sources]

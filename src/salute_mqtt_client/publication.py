@@ -7,8 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 from uuid import uuid4
 
-from salute_c2c_spec.sber_models import SberDevice, SberStatusPayload
-
+from ._models import SberDevice, SberStatusPayload
 from .protocol import parse_sber_command
 
 type Object = dict[str, Any]

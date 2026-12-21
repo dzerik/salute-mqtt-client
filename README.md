@@ -1,7 +1,7 @@
 # salute-mqtt-client
 
-Асинхронный клиент партнёрского MQTT для Салюта. Дистрибутив 0.3.0 требует
-Python 3.13+, aiomqtt 2.x и `salute-c2c-spec[models]` 0.2.0 с Pydantic 2.x. Включён в MQTT-SberGate для HACS.
+Асинхронный клиент партнёрского MQTT для Салюта. Дистрибутив 0.3.1 требует
+Python 3.13+, aiomqtt 2.x и `salute-c2c-spec[models]` 0.2.1 с Pydantic 2.x. Включён в MQTT-SberGate для HACS.
 
 Для локальной разработки расположите `salute-c2c-spec` в соседнем каталоге.
 В поставке HACS клиент использует общие модели самого моста.
@@ -47,6 +47,8 @@ Bridge сохраняет проверку активности через за�
 
 ## Сборка и обновление HACS
 
+Сначала установите в Bridge справочник из wheel через проект маппера. Совместимость проверяется по версии в `_salute_c2c_spec/WHEEL.json`. Модуль `_models.py` в интеграции связывает клиент с теми же моделями, которые использует мост. Остальные файлы поставляются из wheel без переписывания импортов.
+
 Выполните из корня библиотеки. Вторая команда синхронизации проверяет
 содержимое поставки без записи файлов.
 
@@ -57,8 +59,8 @@ uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked mypy
 uv build --wheel
-uv run python scripts/sync_integration.py dist/salute_mqtt_client-0.3.0-py3-none-any.whl ../MQTT-SberGate
-uv run python scripts/sync_integration.py dist/salute_mqtt_client-0.3.0-py3-none-any.whl ../MQTT-SberGate --check
+uv run python scripts/sync_integration.py dist/salute_mqtt_client-0.3.1-py3-none-any.whl ../MQTT-SberGate
+uv run python scripts/sync_integration.py dist/salute_mqtt_client-0.3.1-py3-none-any.whl ../MQTT-SberGate --check
 ./scripts/openspec.sh validate --all --strict
 ```
 
