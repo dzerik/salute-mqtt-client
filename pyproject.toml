@@ -1,0 +1,82 @@
+[project]
+name = "salute-mqtt-client"
+version = "0.3.8"
+description = "Async MQTT partner client for publishing devices to Sber Smart Home and receiving commands"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT"
+license-files = ["LICENSE*", "LEGAL.md"]
+authors = [{ name = "dzerik" }]
+keywords = ["salute", "sber", "smart-home", "mqtt", "asyncio", "c2c"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+    "Operating System :: OS Independent",
+    "Topic :: Home Automation",
+    "Framework :: AsyncIO",
+]
+dependencies = [
+    "aiomqtt>=2.0,<3.0",
+    "salute-c2c-spec[models]==0.2.5",
+]
+
+[project.urls]
+Homepage = "https://github.com/dzerik/salute-mqtt-client"
+Repository = "https://github.com/dzerik/salute-mqtt-client"
+Documentation = "https://github.com/dzerik/salute-mqtt-client#readme"
+Issues = "https://github.com/dzerik/salute-mqtt-client/issues"
+Changelog = "https://github.com/dzerik/salute-mqtt-client/blob/main/CHANGELOG.md"
+Security = "https://github.com/dzerik/salute-mqtt-client/security/policy"
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/salute_mqtt_client"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src/salute_mqtt_client/**/*.py",
+    "/src/salute_mqtt_client/py.typed",
+    "/pyproject.toml",
+    "/README.md",
+    "/LICENSE",
+    "/LICENSE.bridge",
+    "/LEGAL.md",
+]
+
+[dependency-groups]
+dev = [
+    "coverage>=7",
+    "pytest>=8",
+    "ruff>=0.12",
+    "mypy>=1.17",
+    "pytest-asyncio>=1.5.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--import-mode=importlib"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[tool.coverage.run]
+source = ["salute_mqtt_client"]
+branch = true
+
+[tool.coverage.report]
+precision = 2
+fail_under = 100
