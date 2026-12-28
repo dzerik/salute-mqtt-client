@@ -1,6 +1,6 @@
 [project]
 name = "salute-mqtt-client"
-version = "0.3.9"
+version = "0.3.10"
 description = "Async MQTT partner client for publishing devices to Sber Smart Home and receiving commands"
 readme = "README.md"
 requires-python = ">=3.13"

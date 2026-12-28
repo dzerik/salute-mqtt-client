@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.9
+## 0.3.10
 
 * Require TLS 1.2 or newer for broker connections while preserving stricter system defaults.
 

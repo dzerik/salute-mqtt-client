@@ -570,7 +570,7 @@ models = [
 
 [[package]]
 name = "salute-mqtt-client"
-version = "0.3.9"
+version = "0.3.10"
 source = { editable = "." }
 dependencies = [
     { name = "aiomqtt" },
