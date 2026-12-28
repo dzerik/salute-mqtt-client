@@ -26,6 +26,19 @@ from salute_mqtt_client.tls import create_ssl_context
 from .test_publication import COMMAND, ON, RELAY
 
 
+@pytest.mark.parametrize("minimum", [ssl.TLSVersion.MINIMUM_SUPPORTED, ssl.TLSVersion.TLSv1_3])
+@pytest.mark.parametrize("verify", [True, False])
+def test_broker_tls_floor_preserves_stricter_settings(monkeypatch, minimum, verify):
+    context = ssl.create_default_context()
+    context.minimum_version = minimum
+    monkeypatch.setattr(ssl, "create_default_context", lambda: context)
+
+    actual = create_ssl_context(verify=verify)
+    assert actual.minimum_version == max(minimum, ssl.TLSVersion.TLSv1_2)
+    assert actual.check_hostname is verify
+    assert actual.verify_mode == (ssl.CERT_REQUIRED if verify else ssl.CERT_NONE)
+
+
 def test_deferred_handshake_keeps_socket_for_retry_and_closes_it_on_failure():
     context = create_ssl_context()
     client, peer = socket.socketpair()
