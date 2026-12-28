@@ -36,8 +36,8 @@ def create_ssl_context(verify: bool = True, trusted_certificate: str | None = No
         Configured SSL context.
     """
     ssl_context = ssl.create_default_context()
-    if ssl_context.minimum_version < ssl.TLSVersion.TLSv1_2:
-        ssl_context.minimum_version = ssl.TLSVersion.TLSv1_2
+    minimum = ssl_context.minimum_version
+    ssl_context.minimum_version = ssl.TLSVersion.TLSv1_2 if minimum < ssl.TLSVersion.TLSv1_2 else minimum
     ssl_context.sslsocket_class = _BrokerSSLSocket
     if trusted_certificate and verify:
         # The user explicitly pinned this certificate.  Keep hostname
